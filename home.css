@@ -41,6 +41,9 @@
 .back:hover { border-color: var(--ink); }
 .back:hover .arr { transform: translateX(-3px); }
 .back:active { transform: scale(0.96); transition-duration: 0.06s; }
+.d-logo { display: block; width: 3.25rem; transition: transform 0.4s var(--ease-out); }
+.d-logo:hover { transform: rotate(-8deg) scale(1.05); }
+.d-logo img { width: 100%; height: auto; }
 .d-eyebrow { color: var(--accent-ink); }
 .d-title { font: 400 clamp(2.6rem, 1.4rem + 4.4vw, 4.2rem)/1 var(--serif); letter-spacing: -0.03em; text-wrap: balance; }
 .d-lead { max-width: 28rem; color: var(--muted); font-size: 1.05rem; line-height: 1.6; text-wrap: pretty; }
