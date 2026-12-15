@@ -8,7 +8,7 @@ Personal portfolio website designed to showcase my work as a security engineerin
 
 This project is a static website with no build step and no framework.
 
-- **HTML5**: Semantic structure, one file per page (`index`, `now`, `skills`, `intuitem`, `projects` for SFR Business, `epita` for school projects).
+- **HTML5**: A single page, `index.html`, laid out for recruiters (identity and availability on the left, experience, projects, skills and education on the right). `now`, `skills`, `intuitem`, `projects` and `epita` only redirect to the matching section of the home page.
 - **`site.css`**: Hand-written design system: paper and ink, one orange accent, serif / sans / mono, hairlines, a file-tree rail (`~/matthieu-greiner`), plus black and orange blocks (the pull-request receipt, the experience rows, the footer). Light and dark themes, reduced-motion support.
 - **`site.js`**: Vanilla JS runtime: spring physics, FR/EN i18n, theme toggle, the index tree, scroll reveals, the research sheet and the binary/governance switch.
 - **Instrument Serif + Geist + Geist Mono** (Google Fonts). Icons are inline SVG.
