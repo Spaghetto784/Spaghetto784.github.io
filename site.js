@@ -1,11 +1,10 @@
 /* Matthieu Greiner, portfolio runtime
-   Springs, i18n, theme, index tree, scroll reveals and the research sheet. */
+   Springs, i18n, theme, the intro and scroll reveals. */
 (() => {
     'use strict';
 
     const $ = (selector, root = document) => root.querySelector(selector);
     const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
-    const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
     /* ───────── Springs (damping ratio + response, interruptible, velocity-aware) ───────── */
@@ -83,10 +82,6 @@
         }
     }
 
-    const project = (velocity, rate = 0.998) => ((velocity / 1000) * rate) / (1 - rate);
-    const rubberband = (overshoot, dimension, constant = 0.55) =>
-        (overshoot * dimension * constant) / (dimension + constant * Math.abs(overshoot));
-
     /* ───────── i18n (EN lives in the markup, FR in dictionaries) ───────── */
 
     const i18n = (() => {
@@ -161,11 +156,7 @@
     function registerBase() {
         i18n.register({
             skip: 'Aller au contenu',
-            'nav-index': 'Index', 'nav-cv': 'Mon CV', 'nav-book': 'Réserver un échange', 'nav-lang': 'Langue',
-            'nav-theme': 'Mode sombre', 'nav-menu': 'Index du site', 'nav-folder': 'Ouvrir ou fermer le dossier',
-            'aria-email': 'E-mail', 'btn-book': 'Réserver un échange', 'btn-email': 'M’envoyer un e-mail',
-            'crumb-home': 'portfolio', 'foot-pages': 'Pages', 'foot-elsewhere': 'Ailleurs', 'foot-contact': 'Contact',
-            'foot-place': 'Paris, France (CET)', 'foot-cv': 'CV (PDF)', 'foot-home': 'Accueil', 'nav-skills': 'Compétences', 'nav-now': 'Maintenant',
+            'nav-cv': 'Mon CV', 'nav-lang': 'Langue', 'nav-theme': 'Mode sombre', 'nav-back': 'Retour',
             'foot-legal': '© 2026 Matthieu Greiner. HTML et CSS écrits à la main, hébergé sur GitHub Pages.',
         });
     }
@@ -200,174 +191,7 @@
         return { apply, current };
     })();
 
-    /* ───────── Index tree: folders open on springs, current location is marked ───────── */
-
-    const normalize = path => path.replace(/index\.html$/, '').replace(/\/$/, '');
-
-    function initTrees() {
-        const rail = $('.rail .tree');
-        const menu = $('#menu');
-        if (!rail) return;
-
-        if (menu) {
-            const clone = rail.cloneNode(true);
-            $('.menu-foot', menu)?.before(clone);
-        }
-
-        const trees = $$('.tree');
-        const folders = new WeakMap();
-        const manual = new Set();
-        let ready = false;
-
-        // First paint: no springs, no marker transition, so a page change does not replay the tree.
-        const root = document.documentElement;
-        root.classList.add('tree-init');
-        requestAnimationFrame(() => requestAnimationFrame(() => root.classList.remove('tree-init')));
-
-        const branchKey = item => $(':scope > .trow > a', item)?.textContent.trim() ?? '';
-        const readOpen = () => { try { return JSON.parse(sessionStorage.getItem('portfolioTreeOpen') || '[]'); } catch (error) { return []; } };
-        const saveOpen = () => {
-            try {
-                const keys = new Set(readOpen());
-                $$('.rail .tree li.branch').forEach(item => {
-                    if (manual.has(item)) keys.add(branchKey(item)); else keys.delete(branchKey(item));
-                });
-                sessionStorage.setItem('portfolioTreeOpen', JSON.stringify([...keys]));
-            } catch (error) { /* storage unavailable */ }
-        };
-
-        function folderState(item) {
-            if (folders.has(item)) return folders.get(item);
-            const list = $(':scope > .children', item);
-            const spring = new Spring(0, { response: 0.4 });
-            const state = { list, spring, open: false };
-            spring.onUpdate = height => { list.style.height = `${height}px`; };
-            spring.onSettle = () => {
-                if (state.open) list.style.height = 'auto';
-                else list.style.visibility = 'hidden';
-            };
-            folders.set(item, state);
-            return state;
-        }
-
-        function setFolder(item, open, animate = true) {
-            const state = folderState(item);
-            const toggle = $(':scope > .trow > .caret', item);
-            toggle?.setAttribute('aria-expanded', String(open));
-            if (state.initialized && state.open === open) return;
-            state.initialized = true;
-            state.open = open;
-            const { list, spring } = state;
-            if (!animate || reducedMotion.matches) {
-                spring.stop();
-                list.style.height = open ? 'auto' : '0px';
-                list.style.visibility = open ? 'visible' : 'hidden';
-                list.inert = !open;
-                return;
-            }
-            if (!spring.running) spring.x = list.offsetHeight;
-            if (open) {
-                list.style.visibility = 'visible';
-                list.inert = false;
-                spring.to(list.scrollHeight);
-            } else {
-                list.inert = true;
-                spring.to(0);
-            }
-        }
-
-        const remembered = new Set(readOpen());
-        trees.forEach(tree => {
-            $$('li.branch', tree).forEach(item => {
-                if (remembered.has(branchKey(item))) manual.add(item);
-                setFolder(item, reducedMotion.matches || manual.has(item), false);
-                $(':scope > .trow > .caret', item)?.addEventListener('click', () => {
-                    const next = !folderState(item).open;
-                    if (next) manual.add(item); else manual.delete(item);
-                    setFolder(item, next);
-                    if (item.closest('.rail')) saveOpen();
-                });
-            });
-        });
-
-        const railLinks = $$('a[href]', rail);
-        const sameDocument = a => normalize(new URL(a.href, location.href).pathname) === normalize(location.pathname);
-        const entries = railLinks
-            .filter(sameDocument)
-            .map(a => ({ a, hash: new URL(a.href, location.href).hash }));
-        const withTarget = entries.filter(e => e.hash && $(e.hash));
-        const pageRoot = entries.find(e => !e.hash)?.a ?? null;
-        const isHome = document.body.dataset.page === 'home';
-
-        let currentHref = null;
-        function setActive(link) {
-            const href = link?.getAttribute('href') ?? null;
-            if (href === currentHref) return;
-            currentHref = href;
-            trees.forEach(tree => $$('a[href]', tree).forEach(a => {
-                if (href && a.getAttribute('href') === href) a.setAttribute('aria-current', 'location');
-                else a.removeAttribute('aria-current');
-            }));
-            trees.forEach(tree => {
-                const activeItem = $('a[aria-current]', tree)?.closest('li.node');
-                const activeFolder = activeItem?.classList.contains('branch') ? activeItem : activeItem?.parentElement?.closest('li.branch');
-                $$('li.branch', tree).forEach(item => {
-                    const wanted = reducedMotion.matches || item === activeFolder || manual.has(item);
-                    if (folderState(item).open !== wanted) setFolder(item, wanted, ready);
-                });
-            });
-        }
-
-        // After a click the clicked entry stays marked. The spy takes over again only once the
-        // page has settled and the visitor scrolls on (two-column pages put several targets on one line).
-        let locked = false;
-        let settled = false;
-        let settledY = 0;
-        let settleTimer = 0;
-        const settle = () => { settled = true; settledY = window.scrollY; };
-        const lockFor = ms => {
-            locked = true;
-            settled = false;
-            clearTimeout(settleTimer);
-            settleTimer = setTimeout(settle, ms);
-        };
-        trees.forEach(tree => tree.addEventListener('click', event => {
-            const a = event.target.closest('a[href]');
-            if (!a || !sameDocument(a)) return;
-            const hash = new URL(a.href, location.href).hash;
-            if (!hash || !$(hash)) return;
-            setActive(a);
-            lockFor(900);
-        }));
-        window.addEventListener('scroll', () => {
-            if (!locked) return;
-            if (!settled) { clearTimeout(settleTimer); settleTimer = setTimeout(settle, 160); return; }
-            if (Math.abs(window.scrollY - settledY) > 120) { locked = false; schedule(); }
-        }, { passive: true });
-
-        let queued = false;
-        function update() {
-            queued = false;
-            if (locked) return;
-            const line = window.innerHeight * 0.38;
-            let found = null;
-            let best = -Infinity;
-            for (const entry of withTarget) {
-                const top = $(entry.hash).getBoundingClientRect().top;
-                if (top <= line && top > best) { best = top; found = entry.a; }
-            }
-            if (!found) found = pageRoot ?? (isHome ? null : withTarget[0]?.a ?? null);
-            setActive(found);
-        }
-        const schedule = () => { if (!queued) { queued = true; requestAnimationFrame(update); } };
-        window.addEventListener('scroll', schedule, { passive: true });
-        window.addEventListener('resize', schedule, { passive: true });
-        const arrival = withTarget.find(e => e.hash === location.hash);
-        if (arrival) { setActive(arrival.a); lockFor(900); } else update();
-        ready = true;
-    }
-
-    /* ───────── Bar: scroll edge, language, theme, index menu ───────── */
+    /* ───────── Bar: scroll edge, language, theme ───────── */
 
     function initBar() {
         const bar = $('.bar');
@@ -415,26 +239,6 @@
         $$('.theme-btn').forEach(button => {
             button.addEventListener('click', () => theme.apply(theme.current() === 'dark' ? 'light' : 'dark', { animate: true }));
         });
-
-        const toggle = $('.index-btn', bar);
-        const menu = $('#menu');
-        if (toggle && menu) {
-            const setMenu = open => {
-                menu.classList.toggle('open', open);
-                toggle.setAttribute('aria-expanded', String(open));
-                menu.inert = !open;
-            };
-            menu.inert = true;
-            toggle.addEventListener('click', () => setMenu(!menu.classList.contains('open')));
-            menu.addEventListener('click', event => { if (event.target.closest('a')) setMenu(false); });
-            document.addEventListener('keydown', event => {
-                if (event.key === 'Escape' && menu.classList.contains('open')) { setMenu(false); toggle.focus(); }
-            });
-            document.addEventListener('pointerdown', event => {
-                if (menu.classList.contains('open') && !menu.contains(event.target) && !toggle.contains(event.target)) setMenu(false);
-            });
-            window.matchMedia('(min-width: 68rem)').addEventListener('change', event => { if (event.matches) setMenu(false); });
-        }
     }
 
     /* ───────── Scroll reveal ───────── */
@@ -456,162 +260,6 @@
             });
         }, { rootMargin: '0px 0px -8% 0px', threshold: 0.05 });
         items.forEach(item => observer.observe(item));
-    }
-
-    /* ───────── Sheet: 1:1 drag, velocity projection, rubber-banding, interruptible ───────── */
-
-    function initSheets() {
-        const scrim = $('.scrim');
-        const sheets = $$('.sheet');
-        if (!scrim || !sheets.length) return;
-
-        const page = $$('.bar, .idrail, main, .b-foot');
-        const registry = new Map();
-        let openSheet = null;
-
-        sheets.forEach(sheet => {
-            const head = $('.sheet-head', sheet);
-            const body = $('.sheet-body', sheet);
-            const closeButton = $('.sheet-close', sheet);
-            const y = new Spring(0, { response: 0.4 });
-            let isOpen = false;
-            let lastFocus = null;
-            let drag = null;
-
-            const visibleHeight = () => Math.max(1, sheet.offsetHeight - 96);
-            const closedY = () => sheet.offsetHeight;
-
-            const render = value => {
-                if (reducedMotion.matches) return;
-                sheet.style.transform = `translate3d(0,${value}px,0)`;
-                scrim.style.opacity = (1 - clamp(value / visibleHeight(), 0, 1)).toFixed(3);
-            };
-            y.onUpdate = render;
-
-            const lock = on => {
-                document.documentElement.style.overflow = on ? 'hidden' : '';
-                page.forEach(el => { el.inert = on; });
-            };
-
-            const finishClose = () => {
-                if (isOpen) return;
-                sheet.classList.remove('visible', 'open');
-                scrim.classList.remove('open');
-                scrim.style.opacity = '';
-                sheet.style.transform = '';
-                lock(false);
-                openSheet = null;
-                lastFocus?.focus?.({ preventScroll: true });
-            };
-            y.onSettle = finishClose;
-
-            function open(trigger) {
-                if (isOpen) return;
-                isOpen = true;
-                openSheet = api;
-                lastFocus = trigger || document.activeElement;
-                const wasVisible = sheet.classList.contains('visible');
-                sheet.classList.add('visible');
-                scrim.classList.add('open');
-                lock(true);
-                body.scrollTop = 0;
-                sheet.classList.add('open');
-                if (reducedMotion.matches) {
-                    scrim.style.opacity = '1';
-                } else {
-                    if (!wasVisible) y.set(closedY());
-                    y.to(0, { response: 0.42, damping: 1 });
-                }
-                requestAnimationFrame(() => closeButton?.focus({ preventScroll: true }));
-            }
-
-            function close(velocity = 0) {
-                if (!isOpen) return;
-                isOpen = false;
-                sheet.classList.remove('open');
-                if (reducedMotion.matches) {
-                    scrim.style.opacity = '0';
-                    setTimeout(finishClose, 230);
-                } else {
-                    y.to(closedY(), { velocity, response: 0.4, damping: 1 });
-                }
-            }
-
-            const api = { open, close };
-            registry.set(sheet.id, api);
-
-            head.addEventListener('pointerdown', event => {
-                if (event.button !== 0 || event.target.closest('button') || reducedMotion.matches) return;
-                head.setPointerCapture(event.pointerId);
-                head.classList.add('dragging');
-                y.stop();
-                if (!isOpen && sheet.classList.contains('visible')) {
-                    isOpen = true;
-                    openSheet = api;
-                    sheet.classList.add('open');
-                }
-                drag = { startPointer: event.clientY, startY: y.x, samples: [{ t: event.timeStamp, y: event.clientY }] };
-            });
-
-            head.addEventListener('pointermove', event => {
-                if (!drag) return;
-                let next = drag.startY + (event.clientY - drag.startPointer);
-                if (next < 0) next = -rubberband(-next, visibleHeight());
-                y.set(next);
-                drag.samples.push({ t: event.timeStamp, y: event.clientY });
-                while (drag.samples.length > 2 && event.timeStamp - drag.samples[0].t > 100) drag.samples.shift();
-            });
-
-            const release = event => {
-                if (!drag) return;
-                const { samples } = drag;
-                drag = null;
-                head.classList.remove('dragging');
-                const first = samples[0];
-                const last = samples[samples.length - 1];
-                const elapsed = last.t - first.t;
-                const velocity = elapsed > 0 ? ((last.y - first.y) / elapsed) * 1000 : 0;
-                const projected = y.x + project(velocity);
-                if (event.type !== 'pointercancel' && projected > visibleHeight() * 0.5) {
-                    close(velocity);
-                } else {
-                    y.to(0, { velocity, response: 0.34, damping: Math.abs(velocity) > 300 ? 0.82 : 1 });
-                }
-            };
-            head.addEventListener('pointerup', release);
-            head.addEventListener('pointercancel', release);
-
-            closeButton?.addEventListener('click', () => close());
-        });
-
-        scrim.addEventListener('click', () => openSheet?.close());
-        document.addEventListener('keydown', event => {
-            if (event.key === 'Escape' && openSheet) openSheet.close();
-        });
-
-        $$('[data-sheet-open]').forEach(trigger => {
-            trigger.addEventListener('click', () => registry.get(trigger.dataset.sheetOpen)?.open(trigger));
-        });
-    }
-
-    /* ───────── The two ends: pick binary or governance, the rows re-sort ───────── */
-
-    function initEnds() {
-        const root = $('.ends');
-        if (!root) return;
-        const rows = $('.ends-rows', root);
-        const buttons = $$('.switch button', root);
-        const status = $('.switch-status', root);
-        buttons.forEach(button => {
-            button.addEventListener('click', () => {
-                root.dataset.show = button.dataset.show;
-                buttons.forEach(other => other.setAttribute('aria-pressed', String(other === button)));
-                rows.classList.remove('is-sorting');
-                void rows.offsetWidth;
-                rows.classList.add('is-sorting');
-                if (status) status.textContent = button.dataset.status || '';
-            });
-        });
     }
 
     /* ───────── Intro ───────── */
@@ -672,14 +320,11 @@
         registerBase();
         theme.apply(theme.current(), { persist: false });
         initBar();
-        initTrees();
         initReveal();
-        initSheets();
-        initEnds();
         i18n.apply(i18n.initial(), { persist: false });
     }
 
-    window.Site = { Spring, i18n, theme, project, rubberband, $, $$ };
+    window.Site = { Spring, i18n, theme, $, $$ };
 
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
     else boot();

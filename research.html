@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Malware evasion research at the EPITA Research Lab | Matthieu Greiner</title>
+    <meta name="description" content="My research at the EPITA Research Lab: how Windows x64 malware evades analysis, studied with Intel Pin, Ghidra and x64 assembly.">
+    <meta name="author" content="Matthieu Greiner">
+    <meta name="theme-color" content="#fbfaf6">
+    <link rel="canonical" href="https://matthieugreiner.com/research.html">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Matthieu Greiner">
+    <meta property="og:url" content="https://matthieugreiner.com/research.html">
+    <meta property="og:title" content="Malware evasion research at the EPITA Research Lab | Matthieu Greiner">
+    <meta property="og:description" content="My research at the EPITA Research Lab: how Windows x64 malware evades analysis, studied with Intel Pin, Ghidra and x64 assembly.">
+    <meta property="og:image" content="https://matthieugreiner.com/og-image.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Malware evasion research at the EPITA Research Lab | Matthieu Greiner">
+    <meta name="twitter:description" content="My research at the EPITA Research Lab: how Windows x64 malware evades analysis, studied with Intel Pin, Ghidra and x64 assembly.">
+    <meta name="twitter:image" content="https://matthieugreiner.com/og-image.png">
+    <link rel="icon" type="image/svg+xml" href="favicon.svg?v=2">
+    <link rel="icon" type="image/png" href="favicon-512.png?v=2">
+    <link rel="apple-touch-icon" href="apple-touch-icon.png?v=2">
+    <script>
+        (function () {
+            var root = document.documentElement;
+            root.classList.add('js');
+            try {
+                var theme = localStorage.getItem('portfolioTheme');
+                if (theme === 'dark' || theme === 'light') root.dataset.theme = theme;
+                else if (window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches) root.dataset.theme = 'dark';
+                var lang = localStorage.getItem('portfolioLanguage');
+                if (lang === 'fr' || (!lang && (navigator.language || '').toLowerCase().indexOf('fr') === 0)) root.classList.add('fr-pending');
+            } catch (e) {}
+        })();
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300..700&family=Geist+Mono:wght@400..600&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="site.css">
+    <link rel="stylesheet" href="home.css">
+    <link rel="shortcut icon" href="favicon.ico">
+</head>
+<body data-page="research">
+    <a class="skip-link" href="#main" data-i18n="skip">Skip to content</a>
+    <header class="bar">
+        <div class="bar-inner">
+            <a class="back" href="index.html#exp-lre"><svg class="arr" viewBox="0 0 16 16" aria-hidden="true"><path d="M13 8H4M7.5 4.5 4 8l3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="square"/></svg><span data-i18n="nav-back">Back</span></a>
+            <div class="bar-actions">
+                <div class="lang" role="group" aria-label="Language" data-i18n-attr="aria-label:nav-lang">
+                    <span class="lang-thumb" aria-hidden="true"></span>
+                    <button type="button" data-lang="en" aria-pressed="true">EN</button>
+                    <button type="button" data-lang="fr" aria-pressed="false">FR</button>
+                </div>
+                <button class="icon-btn theme-btn" type="button" role="switch" aria-checked="false" aria-label="Dark mode" data-i18n-attr="aria-label:nav-theme"><svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button>
+            </div>
+        </div>
+    </header>
+
+    <div class="home-split">
+        <aside class="idrail">
+            <div class="id">
+                <p class="d-eyebrow mono" data-enter style="--i:0"><span data-i18n="r-eyebrow">LRE · Oct 2026 to now</span></p>
+                <h1 class="d-title" data-enter style="--i:1"><span data-i18n="r-title">Study of malware evasion techniques</span></h1>
+                <p class="d-lead" data-enter style="--i:2"><span data-i18n="r-lead">Dynamic binary instrumentation with Intel Pin, Ghidra and x64 assembly, on Windows x64 malware.</span></p>
+                
+            </div>
+        </aside>
+
+        <main id="main">
+            <section class="b-sec">
+                <h2 class="b-label" data-i18n="r-s-q">The question</h2>
+                <p class="b-desc reveal" data-i18n="r-q1">Understanding how malware escapes detection, and tracking how these techniques evolve over time, through the analysis of recent samples.</p>
+                <p class="b-desc reveal" style="--i:1" data-i18n="r-q2">Malware does not like being watched. Before it acts, it often checks whether it runs under a debugger, in a virtual machine or under an analysis tool, and changes its behavior if it does. Those checks are evasion techniques, and they change as defenders catch up.</p>
+            </section>
+            <section class="b-sec">
+                <h2 class="b-label" data-i18n="r-s-a">The approach</h2>
+                <ol class="flow reveal" aria-label="Research approach" data-i18n-attr="aria-label:flow-label">
+                    <li class="flow-step"><div><strong data-i18n="flow-1">Recent samples</strong><span data-i18n="flow-1d">Windows x64 malware</span></div></li>
+                    <li class="flow-step"><div><strong>Intel Pin</strong><span data-i18n="flow-2d">Dynamic binary instrumentation</span></div></li>
+                    <li class="flow-step"><div><strong data-i18n="flow-3">Evasion techniques</strong><span data-i18n="flow-3d">How samples avoid detection</span></div></li>
+                    <li class="flow-step"><div><strong data-i18n="flow-4">Evolution over time</strong><span data-i18n="flow-4d">Tracking how techniques change</span></div></li>
+                </ol>
+                <p class="b-desc reveal" data-i18n="r-a1">I write Intel Pin tools in C++ that instrument samples while they run, and read the binaries in Ghidra and in x64 assembly to understand what each check does.</p>
+                <div class="tags reveal"><span class="tag tag-accent">Intel Pin</span><span class="tag">C++</span><span class="tag">Ghidra</span><span class="tag">x64 assembly</span><span class="tag" data-i18n="chip-evasion">Evasion techniques</span></div>
+            </section>
+            <section class="b-sec">
+                <h2 class="b-label" data-i18n="r-s-g">At a glance</h2>
+                <dl class="facts reveal">
+                    <div><dt data-i18n="r-g-lab">Lab</dt><dd data-i18n="r-g-lab-v">LRE, the EPITA Research Lab (Laboratoire de Recherche de l’EPITA)</dd></div>
+                    <div><dt data-i18n="r-g-start">Started</dt><dd data-i18n="r-g-start-v">7 October 2026</dd></div>
+                    <div><dt data-i18n="r-g-dur">Duration</dt><dd data-i18n="r-g-dur-v">2 years, until graduation</dd></div>
+                    <div><dt data-i18n="r-g-out">Outcome</dt><dd data-i18n="r-g-out-v">Publication of a paper</dd></div>
+                </dl>
+            </section>
+            <section class="b-sec">
+                <h2 class="b-label" data-i18n="r-s-p">Research paper</h2>
+                <article class="b-row reveal paper">
+                    <p class="b-when mono" data-i18n="r-when-paper">Paper</p>
+                    <div class="b-main">
+                        <h3 data-i18n="r-paper">Research paper</h3>
+                        <p class="b-desc" data-i18n="r-paper-d">Not published yet. The link will be added here once it is.</p>
+                    </div>
+                    <div class="b-act"><span class="soon mono" data-i18n="r-soon">Soon</span></div>
+                </article>
+            </section>
+        </main>
+    </div>
+
+    <footer class="b-foot">
+        <p data-i18n="foot-legal">© 2026 Matthieu Greiner. Hand-written HTML and CSS, hosted on GitHub Pages.</p>
+    </footer>
+
+    <script src="site.js"></script>
+    <script>
+        Site.i18n.register({
+            "r-eyebrow": "LRE · depuis oct. 2026",
+            "r-title": "Étude des techniques d’évasion des malwares",
+            "r-lead": "Instrumentation binaire dynamique avec Intel Pin, Ghidra et assembleur x64, sur des malwares Windows x64.",
+            "r-s-q": "La question",
+            "r-s-a": "L’approche",
+            "r-s-g": "En bref",
+            "r-s-p": "Article de recherche",
+            "r-q1": "Comprendre comment les malwares échappent à la détection et suivre l’évolution de ces techniques dans le temps, à travers l’analyse d’échantillons récents.",
+            "r-q2": "Un malware n’aime pas qu’on le regarde. Avant d’agir, il vérifie souvent s’il tourne sous un débogueur, dans une machine virtuelle ou sous un outil d’analyse, et change de comportement si c’est le cas. Ces vérifications sont des techniques d’évasion, et elles évoluent au rythme des défenseurs.",
+            "r-a1": "J’écris des outils Intel Pin en C++ qui instrumentent les échantillons pendant leur exécution, et je lis les binaires dans Ghidra et en assembleur x64 pour comprendre ce que fait chaque vérification.",
+            "r-g-lab": "Laboratoire",
+            "r-g-lab-v": "LRE, le laboratoire de recherche de l’EPITA",
+            "r-g-start": "Début",
+            "r-g-start-v": "7 octobre 2026",
+            "r-g-dur": "Durée",
+            "r-g-dur-v": "2 ans, jusqu’au diplôme",
+            "r-g-out": "Objectif",
+            "r-g-out-v": "Publication d’un article",
+            "flow-1": "Échantillons récents",
+            "flow-1d": "Malwares Windows x64",
+            "flow-2d": "Instrumentation binaire dynamique",
+            "flow-3": "Techniques d’évasion",
+            "flow-3d": "Comment les échantillons évitent la détection",
+            "flow-4": "Évolution dans le temps",
+            "flow-4d": "Suivre le changement des techniques",
+            "chip-evasion": "Techniques d’évasion",
+            "flow-label": "Approche de recherche",
+            "r-paper": "Article de recherche",
+            "r-paper-d": "Pas encore publié. Le lien sera ajouté ici dès qu’il le sera.",
+            "r-soon": "Bientôt",
+            "r-when-paper": "Article"
+        });
+    </script>
+</body>
+</html>

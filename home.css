@@ -4,7 +4,6 @@
 .id-loc { display: flex; align-items: center; gap: 0.7rem; color: var(--muted); }
 .idrail .hero-name { font-size: clamp(3.6rem, 1rem + 9vw, 6rem); }
 .idrail .hero-sub { max-width: 24ch; margin-top: 0; font-size: clamp(1.4rem, 1.1rem + 1vw, 1.8rem); line-height: 1.18; }
-
 .avail { display: grid; gap: 0.6rem; padding: 1.1rem 1.25rem; border: 1px solid var(--accent); border-radius: 0.9rem; background: var(--tint); }
 .avail .mono { color: var(--accent-ink); }
 .avail ul { display: grid; gap: 0.35rem; margin: 0; padding: 0; list-style: none; font-weight: 500; }
@@ -13,38 +12,49 @@
 .minilinks a { transition: color 0.2s ease; }
 .minilinks a::after { content: ' ↗'; }
 .minilinks a:hover { color: var(--accent-ink); }
-
 .b-sec { container-type: inline-size; padding: clamp(1.25rem, 3vw, 2rem) 0; scroll-margin-top: calc(var(--bar-h) + 1rem); }
 .b-label { display: block; margin: 0 0 0.9rem; color: var(--muted); font: 500 0.8125rem/1.4 var(--mono); letter-spacing: 0.06em; text-transform: uppercase; }
-
 .glance { display: grid; gap: 0.75rem; }
 .glance > div { display: grid; gap: 0.45rem; align-content: start; padding: 1.1rem 1.25rem; border: 1px solid var(--line); border-radius: 0.9rem; background: color-mix(in srgb, var(--bg) 60%, #fff); }
 :root[data-theme='dark'] .glance > div { background: var(--bg-2); }
 .glance .mono { color: var(--muted); }
 .glance p:last-child { font-weight: 500; line-height: 1.4; }
-
 .b-row { display: grid; gap: 0.4rem 2rem; padding: 1.15rem 0; border-top: 1px solid var(--line); scroll-margin-top: calc(var(--bar-h) + 1rem); }
 .b-when { color: var(--muted); }
 .b-main { display: grid; gap: 0.3rem; align-content: start; }
 .b-main h3 { font: 500 1.06rem/1.35 var(--sans); letter-spacing: 0; }
 .b-at { color: var(--muted); }
 .b-desc { max-width: 36rem; color: var(--muted); line-height: 1.55; text-wrap: pretty; }
-.b-act { align-self: start; }
+.b-act { display: grid; gap: 0.3rem; align-self: start; justify-items: start; }
 .b-link { color: var(--accent-ink); font-weight: 500; transition: transform 0.16s var(--ease-out); }
 .b-link::after { content: ' →'; }
 .b-link[target]::after { content: ' ↗'; }
 .b-link:hover { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.2em; }
 .b-link:active { transform: scale(0.98); transition-duration: 0.06s; }
-.b-act .row-btn { margin: 0; }
-.b-edu { max-width: 40rem; color: var(--muted); line-height: 1.6; }
+.b-main .tags { margin-top: 0.5rem; }
+.b-sec > .flow + .b-desc { margin-top: 1.5rem; }
+.b-sec > .tags { margin-top: 1rem; }
+.b-sec > .b-desc + .b-desc { margin-top: 0.8rem; }
+.soon { padding: 0.3rem 0.65rem; border: 1px dashed var(--line-strong); border-radius: 999px; color: var(--muted); font-size: 0.75rem; letter-spacing: 0.06em; text-transform: uppercase; }
+.back { display: inline-flex; align-items: center; gap: 0.5rem; min-height: 2.45rem; padding: 0.45rem 1rem 0.45rem 0.8rem; border: 1px solid var(--line-strong); border-radius: 999px; font-size: 0.9rem; font-weight: 500; transition: border-color 0.25s ease, transform 0.16s var(--ease-out); }
+.back .arr { transition: transform 0.4s var(--ease-out); }
+.back:hover { border-color: var(--ink); }
+.back:hover .arr { transform: translateX(-3px); }
+.back:active { transform: scale(0.96); transition-duration: 0.06s; }
+.d-eyebrow { color: var(--accent-ink); }
+.d-title { font: 400 clamp(2.6rem, 1.4rem + 4.4vw, 4.2rem)/1 var(--serif); letter-spacing: -0.03em; text-wrap: balance; }
+.d-lead { max-width: 28rem; color: var(--muted); font-size: 1.05rem; line-height: 1.6; text-wrap: pretty; }
+.d-credit { margin-top: 0.9rem; color: var(--faint); font-size: 0.8rem; }
+.shot { margin: 0 0 1.5rem; }
+.shot img { width: 100%; height: auto; border: 1px solid var(--line); border-radius: 0.6rem; background: #fff; }
+.shot figcaption { margin-top: 0.6rem; color: var(--muted); font-size: 0.85rem; }
+.b-sec .facts { margin-top: 0; }
 .b-foot { max-width: var(--shell); margin-inline: auto; padding: 2rem var(--gutter) 2.5rem; color: var(--muted); font-size: 0.85rem; }
-
 @container (min-width: 36rem) {
     .glance { grid-template-columns: repeat(3, minmax(0, 1fr)); }
     .b-row { grid-template-columns: 8rem minmax(0, 1fr) auto; }
-    .b-act { justify-self: end; text-align: right; }
+    .b-act { justify-self: end; justify-items: end; text-align: right; }
 }
-
 @media (min-width: 68rem) {
     .home-split { grid-template-columns: 26rem minmax(0, 1fr); column-gap: clamp(3rem, 5vw, 5rem); }
     .idrail { position: sticky; top: 0; align-self: start; padding-top: calc(var(--bar-h) + 2rem); }
