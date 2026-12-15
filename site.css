@@ -165,7 +165,6 @@ h1 em, h2 em, h3 em, .hero-sub em { color: var(--accent-ink); }
 .mark-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .mark-short { display: none; }
 .bar-actions { display: flex; align-items: center; gap: 0.5rem; }
-.bar-actions .bar-wide { display: none; }
 .lang {
     position: relative;
     display: inline-flex;
@@ -222,9 +221,6 @@ h1 em, h2 em, h3 em, .hero-sub em { color: var(--accent-ink); }
 .theme-btn .moon { opacity: 0; transform: rotate(-70deg) scale(0.6); }
 :root[data-theme='dark'] .theme-btn .sun { opacity: 0; transform: rotate(70deg) scale(0.6); }
 :root[data-theme='dark'] .theme-btn .moon { opacity: 1; transform: none; }
-@media (min-width: 68rem) {
-    .bar-actions .bar-wide { display: inline-flex; }
-}
 main { min-width: 0; }
 .hero-name { font: 400 var(--fs-name)/0.9 var(--serif); letter-spacing: -0.04em; color: var(--ink); }
 .hero-name .line { display: block; overflow: hidden; padding-bottom: 0.1em; margin-bottom: -0.1em; }

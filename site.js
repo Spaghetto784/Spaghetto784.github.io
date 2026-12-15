@@ -156,7 +156,7 @@
     function registerBase() {
         i18n.register({
             skip: 'Aller au contenu',
-            'nav-cv': 'Mon CV', 'nav-lang': 'Langue', 'nav-theme': 'Mode sombre', 'nav-back': 'Retour',
+            'nav-lang': 'Langue', 'nav-theme': 'Mode sombre', 'nav-font': 'Police lisible', 'nav-back': 'Retour',
             'foot-legal': '© 2026 Matthieu Greiner. HTML et CSS écrits à la main, hébergé sur GitHub Pages.',
         });
     }
@@ -241,6 +241,15 @@
         $$('.theme-btn').forEach(button => {
             button.addEventListener('click', () => theme.apply(theme.current() === 'dark' ? 'light' : 'dark', { animate: true }));
         });
+
+        $$('.font-btn').forEach(button => {
+            button.setAttribute('aria-pressed', String(document.documentElement.classList.contains('readable')));
+            button.addEventListener('click', () => {
+                const on = document.documentElement.classList.toggle('readable');
+                button.setAttribute('aria-pressed', String(on));
+                try { localStorage.setItem('portfolioReadable', on ? '1' : '0'); } catch (error) { /* storage unavailable */ }
+            });
+        });
     }
 
     /* ───────── Scroll reveal ───────── */
@@ -262,6 +271,12 @@
             });
         }, { rootMargin: '0px 0px -8% 0px', threshold: 0.05 });
         items.forEach(item => observer.observe(item));
+    }
+
+    function initLab() {
+        const lab = $('#lab');
+        if (!lab) return;
+        $('.lab-next', lab).addEventListener('click', () => { lab.dataset.step = (Number(lab.dataset.step) + 1) % 3; });
     }
 
     /* ───────── Intro ───────── */
@@ -323,6 +338,7 @@
         theme.apply(theme.current(), { persist: false });
         initBar();
         initReveal();
+        initLab();
         i18n.apply(i18n.initial(), { persist: false });
     }
 

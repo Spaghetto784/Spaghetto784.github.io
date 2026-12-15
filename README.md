@@ -8,7 +8,7 @@ Personal portfolio website designed to showcase my work as a security engineerin
 
 This project is a static website with no build step and no framework.
 
-- **HTML5**: `index.html` is the recruiter-first home (identity and availability on the left, experience, projects, skills and education on the right). `intuitem.html` (CISO Assistant) and `research.html` (LRE) are detail pages in the same layout. `now`, `skills`, `projects` and `epita` only redirect to a section of the home.
+- **HTML5**: `index.html` is the recruiter-first home (identity and availability on the left, experience, projects, skills and education on the right). `intuitem.html` (CISO Assistant), `research.html` (LRE) and `rootkit.html` (wlkom-rootkit) are detail pages in the same layout. `now`, `skills`, `projects` and `epita` only redirect to a section of the home.
 - **`site.css`** and **`home.css`**: Hand-written design system: paper and ink, one orange accent, serif / sans / mono, hairlines, light and dark themes, reduced-motion support.
 - **`site.js`**: Vanilla JS runtime: spring physics, FR/EN i18n, theme toggle (view transition), the intro and scroll reveals.
 - **Instrument Serif + Geist + Geist Mono** (Google Fonts). Icons are inline SVG.
