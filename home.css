@@ -1,6 +1,8 @@
 .home-split { display: grid; grid-template-columns: minmax(0, 1fr); max-width: var(--shell); margin-inline: auto; padding-inline: var(--gutter); }
 .idrail { padding: calc(var(--bar-h) + clamp(1.5rem, 5vw, 3rem)) 0 clamp(1.5rem, 4vw, 2.5rem); }
 .id { display: grid; gap: 1.5rem; }
+.id-top { display: flex; align-items: center; gap: 1rem; }
+.id-photo { flex: none; width: 4.5rem; height: 4.5rem; border: 1px solid var(--line-strong); border-radius: 50%; object-fit: cover; }
 .id-loc { display: flex; align-items: center; gap: 0.7rem; color: var(--muted); }
 .idrail .hero-name { font-size: clamp(3.6rem, 1rem + 9vw, 6rem); }
 .idrail .hero-sub { max-width: 24ch; margin-top: 0; font-size: clamp(1.4rem, 1.1rem + 1vw, 1.8rem); line-height: 1.18; }
