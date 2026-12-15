@@ -466,7 +466,7 @@
         const sheets = $$('.sheet');
         if (!scrim || !sheets.length) return;
 
-        const page = $$('.bar, .rail, main, .footer');
+        const page = $$('.bar, .rail, .idrail, main, .footer, .b-foot');
         const registry = new Map();
         let openSheet = null;
 
