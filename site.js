@@ -174,8 +174,10 @@
                 $('meta[name="theme-color"]')?.setAttribute('content', colors[next]);
                 $$('.theme-btn').forEach(button => button.setAttribute('aria-checked', String(next === 'dark')));
             };
-            if (animate && !reducedMotion.matches && document.startViewTransition) document.startViewTransition(paint);
-            else paint();
+            if (animate && !reducedMotion.matches && document.startViewTransition) {
+                root.classList.add('theme-vt');
+                document.startViewTransition(paint).finished.finally(() => root.classList.remove('theme-vt'));
+            } else paint();
             if (persist) {
                 try { localStorage.setItem('portfolioTheme', next); } catch (error) { /* storage unavailable */ }
             }
