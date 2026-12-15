@@ -167,7 +167,6 @@
             'crumb-home': 'portfolio', 'foot-pages': 'Pages', 'foot-elsewhere': 'Ailleurs', 'foot-contact': 'Contact',
             'foot-place': 'Paris, France (CET)', 'foot-cv': 'CV (PDF)', 'foot-home': 'Accueil', 'nav-skills': 'Compétences', 'nav-now': 'Maintenant',
             'foot-legal': '© 2026 Matthieu Greiner. HTML et CSS écrits à la main, hébergé sur GitHub Pages.',
-            'foot-credits': 'Images : <a href="https://commons.wikimedia.org/wiki/File:Intel-pentium-ii-dixon-die-shot-high-resolution-stitched.jpg">puce Intel Pentium II</a> par Martijn Boer, domaine public ; <a href="https://commons.wikimedia.org/wiki/File:Chulalongkorn_View.jpg">vue de Chulalongkorn</a> par Tree Lightbulb, CC0 ; <a href="https://commons.wikimedia.org/wiki/File:H._Lyman_Sa%C3%BFen_-_Rooftops,_Paris_-_1967.6.15_-_Smithsonian_American_Art_Museum.jpg">« Rooftops, Paris »</a> par Henry Lyman Saÿen, domaine public ; <a href="https://commons.wikimedia.org/wiki/File:The_Crystalys_building_in_V%C3%A9lizy-Villacoublay,_in_the_Paris_region_-_2026-08-21.jpg">l’immeuble Crystalys à Vélizy-Villacoublay</a> par Bretwa, CC0. Via Wikimedia Commons. Captures de CISO Assistant tirées de la documentation du projet (intuitem, AGPLv3).',
         });
     }
 
@@ -179,13 +178,13 @@
 
         function apply(next, { persist = true, animate = false } = {}) {
             const root = document.documentElement;
-            if (animate && !reducedMotion.matches) {
-                root.classList.add('theme-anim');
-                setTimeout(() => root.classList.remove('theme-anim'), 500);
-            }
-            root.dataset.theme = next;
-            $('meta[name="theme-color"]')?.setAttribute('content', colors[next]);
-            $$('.theme-btn').forEach(button => button.setAttribute('aria-checked', String(next === 'dark')));
+            const paint = () => {
+                root.dataset.theme = next;
+                $('meta[name="theme-color"]')?.setAttribute('content', colors[next]);
+                $$('.theme-btn').forEach(button => button.setAttribute('aria-checked', String(next === 'dark')));
+            };
+            if (animate && !reducedMotion.matches && document.startViewTransition) document.startViewTransition(paint);
+            else paint();
             if (persist) {
                 try { localStorage.setItem('portfolioTheme', next); } catch (error) { /* storage unavailable */ }
             }
@@ -466,7 +465,7 @@
         const sheets = $$('.sheet');
         if (!scrim || !sheets.length) return;
 
-        const page = $$('.bar, .rail, .idrail, main, .footer, .b-foot');
+        const page = $$('.bar, .idrail, main, .b-foot');
         const registry = new Map();
         let openSheet = null;
 

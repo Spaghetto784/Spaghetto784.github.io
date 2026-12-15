@@ -12,7 +12,7 @@ This project is a static website with no build step and no framework.
 - **`site.css`**: Hand-written design system: paper and ink, one orange accent, serif / sans / mono, hairlines, a file-tree rail (`~/matthieu-greiner`), plus black and orange blocks (the pull-request receipt, the experience rows, the footer). Light and dark themes, reduced-motion support.
 - **`site.js`**: Vanilla JS runtime: spring physics, FR/EN i18n, theme toggle, the index tree, scroll reveals, the research sheet and the binary/governance switch.
 - **Instrument Serif + Geist + Geist Mono** (Google Fonts). Icons are inline SVG.
-- **`assets/`**: pictures used on the site. Open-licence pictures are listed with their source and licence in `assets/credits.json` and credited in the footer.
+- **`assets/`**: `portrait.webp`, the picture referenced by the structured data in `index.html`.
 - **SEO**: Open Graph and Twitter tags on every page, `og-image.png` (1200×630) for link previews, JSON-LD `Person` on the homepage, `robots.txt` and `sitemap.xml`.
 
 ### Translations
